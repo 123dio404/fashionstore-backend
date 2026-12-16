@@ -125,7 +125,8 @@ def create_gift_card(db: Session, user: User, data: GiftCardCreate) -> GiftCard:
                     user_id=recipient_user.id,
                     title="🎁 ¡Recibiste una Tarjeta de Regalo!",
                     message=f"Tienes una Gift Card por Bs. {data.initial_balance:.2f} con el código {code}.",
-                    notification_type="promo",
+                    type="promotion",
+                    link="/gift-cards",
                 )
             )
 
@@ -357,7 +358,8 @@ def trigger_restock_alerts(db: Session, variant_id: int, branch_id: int) -> int:
                 user_id=item.user_id,
                 title="🔔 ¡Ya volvió el stock de tu favorito!",
                 message=f"La prenda '{product.name}' ya tiene nuevas unidades disponibles en {branch_name}.",
-                notification_type="stock_alert",
+                type="system",
+                link=f"/catalog/{product.id}",
             )
         )
         item.notified_at = now
