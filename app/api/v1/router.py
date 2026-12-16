@@ -5,6 +5,7 @@ from app.api.v1 import (
     branches,
     commerce,
     customer_experience,
+    engagement,
     exchanges,
     finance,
     inventory,
@@ -27,6 +28,7 @@ api_router.include_router(uploads.router)
 api_router.include_router(saas.router)
 api_router.include_router(sync.router)
 api_router.include_router(exchanges.router)
+api_router.include_router(engagement.router)
 api_router.include_router(ml.router)
 api_router.include_router(ai_reports.router)
 api_router.include_router(users.router)

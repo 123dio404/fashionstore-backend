@@ -79,6 +79,9 @@ class CheckoutRequest(BaseModel):
     simulate_rejection: bool = False
     tax_id: str | None = None
     business_name: str | None = None
+    coupon_code: str | None = None
+    gift_card_code: str | None = None
+    redeem_points: int = Field(default=0, ge=0)
 
 
 class QrPaymentRequest(BaseModel):
@@ -110,6 +113,9 @@ class PosSaleCreate(BaseModel):
     payment_reference: str | None = None
     tax_id: str | None = None
     business_name: str | None = None
+    coupon_code: str | None = None
+    gift_card_code: str | None = None
+    redeem_points: int = Field(default=0, ge=0)
 
 
 class SaleItemResponse(ORMModel):
@@ -148,6 +154,9 @@ class SaleResponse(ORMModel):
     customer_notes: str | None = None
     tax_id: str | None = None
     business_name: str | None = None
+    coupon_code: str | None = None
+    gift_card_code: str | None = None
+    redeem_points: int = Field(default=0, ge=0)
     delivered_at: datetime | None = None
     items: list[SaleItemResponse] = []
     payments: list[SalePaymentResponse] = []
@@ -172,6 +181,9 @@ class ReceiptResponse(BaseModel):
     client_id: int
     tax_id: str | None = None
     business_name: str | None = None
+    coupon_code: str | None = None
+    gift_card_code: str | None = None
+    redeem_points: int = Field(default=0, ge=0)
     subtotal: Decimal
     total: Decimal
     payment_status: PaymentStatus

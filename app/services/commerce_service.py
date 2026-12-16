@@ -217,6 +217,32 @@ def checkout(db: Session, user_id: int, data: CheckoutRequest) -> Sale:
             raise HTTPException(409, f"Insufficient stock for {ci.stock_id}")
         locked_items.append((ci, stock))
         total += ci.price * ci.quantity
+
+    # CU-25 & CU-23: Aplicar cupón, puntos de fidelidad y/o tarjeta de regalo opcionales
+    applied_coupon = None
+    if data.coupon_code and user:
+        from app.models.engagement import Coupon
+        from app.services import engagement_service
+        val = engagement_service.validate_coupon(db, user, data.coupon_code, total)
+        applied_coupon = db.scalar(
+            select(Coupon).where(Coupon.code == val.code, Coupon.tenant_id == user.tenant_id)
+        )
+        total = val.final_total
+
+    if data.redeem_points > 0 and user:
+        from app.services import engagement_service
+        _, pts_discount = engagement_service.redeem_loyalty_points(
+            db, user, data.redeem_points, note="Canje en compra online", commit=False
+        )
+        total = max(Decimal("0.00"), (total - pts_discount).quantize(Decimal("0.01")))
+
+    gift_card_applied = Decimal("0.00")
+    if data.gift_card_code and user and total > 0:
+        from app.services import engagement_service
+        gc_val = engagement_service.validate_gift_card(db, user, data.gift_card_code, total)
+        gift_card_applied = gc_val.applicable_amount
+        total = max(Decimal("0.00"), (total - gift_card_applied).quantize(Decimal("0.01")))
+
     sale = Sale(
         tenant_id=branch.tenant_id,
         client_id=user_id,
@@ -266,6 +292,19 @@ def checkout(db: Session, user_id: int, data: CheckoutRequest) -> Sale:
             if stock.physical_stock <= 2:
                 _notify_critical_stock(db, branch, stock)
         cart.status = "completado"
+        if applied_coupon is not None:
+            applied_coupon.current_uses += 1
+        if data.gift_card_code and user and gift_card_applied > 0:
+            from app.services import engagement_service
+            engagement_service.redeem_gift_card(
+                db, user, data.gift_card_code, gift_card_applied, sale_id=sale.id, commit=False
+            )
+        if user:
+            try:
+                from app.services import engagement_service
+                engagement_service.award_points_for_sale(db, user.id, branch.tenant_id, sale.id, sale.total)
+            except Exception:
+                pass
         db.commit()
         db.refresh(sale)
         # Notificaciones coherentes para cada actor

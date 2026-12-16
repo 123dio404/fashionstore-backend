@@ -38,6 +38,12 @@ def adjust_stock(
             raise HTTPException(400, 'Insufficient stock')
         stock.physical_stock += data.quantity
         _movement(db, movement_type, stock, data.quantity, data.reason)
+        if data.quantity > 0 and stock.physical_stock > 0:
+            try:
+                from app.services.engagement_service import trigger_restock_alerts
+                trigger_restock_alerts(db, data.variant_id, data.branch_id)
+            except Exception:
+                pass
         db.commit(); db.refresh(stock); return stock
     except HTTPException:
         db.rollback()

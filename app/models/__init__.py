@@ -29,6 +29,14 @@ from app.models.customer_experience import (
     VirtualFittingSession,
 )
 from app.models.marketing import Collection, Promotion
+from app.models.engagement import (
+    Coupon,
+    GiftCard,
+    GiftCardTransaction,
+    LoyaltyAccount,
+    LoyaltyTransaction,
+    WishlistItem,
+)
 from app.models.notification import Notification
 from app.models.supplier import ProductSupplier, Supplier
 from app.models.exchange import GarmentExchange
@@ -46,6 +54,7 @@ __all__ = [
     "City",
     "Color",
     "Collection",
+    "Coupon",
     "FittingSessionStatus",
     "Facility",
     "FacilityReservation",
@@ -55,7 +64,11 @@ __all__ = [
     "Fine",
     "FineStatus",
     "GarmentExchange",
+    "GiftCard",
+    "GiftCardTransaction",
     "InventoryMovement",
+    "LoyaltyAccount",
+    "LoyaltyTransaction",
     "MaintenanceTask",
     "MovementType",
     "Notification",
@@ -89,4 +102,5 @@ __all__ = [
     "UsuarioRol",
     "VirtualFittingResult",
     "VirtualFittingSession",
+    "WishlistItem",
 ]
